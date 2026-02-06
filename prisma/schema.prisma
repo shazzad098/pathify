@@ -1,0 +1,53 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String?  @unique
+  name      String?
+  createdAt DateTime @default(now())
+  paths     Path[]
+}
+
+model Video {
+  id          String   @id @default(cuid())
+  url         String   @unique
+  title       String
+  transcript  Json?
+  createdAt   DateTime @default(now())
+  paths       Path[]
+}
+
+model Path {
+  id          String   @id @default(cuid())
+  videoId     String
+  userId      String?
+  language    String   @default("en")
+  difficulty  String   @default("beginner")
+  modulesJson Json
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  video       Video    @relation(fields: [videoId], references: [id])
+  user        User?    @relation(fields: [userId], references: [id])
+  progress    Progress[]
+}
+
+model Progress {
+  id          String   @id @default(cuid())
+  pathId      String
+  lessonId    String
+  completed   Boolean  @default(false)
+  lastPosition Int     @default(0)
+  updatedAt   DateTime @updatedAt
+
+  path        Path     @relation(fields: [pathId], references: [id])
+
+  @@unique([pathId, lessonId])
+}
